@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getPosts, groupBy } from '../../lib';
+
+const posts = await getPosts();
+const byYear = [...groupBy(posts, (p) => String(p.data.pubDate.getFullYear()))];
+---
+<Base title="文章" description="全部文章与笔记，按年份归档。">
+  <div class="wrap-text page">
+    <p class="eyebrow">Archive</p>
+    <h1>文章归档</h1>
+    <p class="meta">共 {posts.length} 篇</p>
+    {byYear.map(([year, items]) => (
+      <section>
+        <h2 class="year">{year}</h2>
+        {items.map((p) => <PostCard post={p} variant="row" />)}
+      </section>
+    ))}
+  </div>
+</Base>
+
+<style>
+  .page { padding-top: 4rem; }
+  h1 { font-size: 2.6rem; margin: 0.2rem 0; }
+  .year { font-size: 2rem; color: var(--accent); margin: 3rem 0 0.5rem; font-weight: 400; letter-spacing: 0.1em; }
+</style>

@@ -1,0 +1,10 @@
+{
+  // Cloudflare Workers 部署配置（纯静态站点，无需 Worker 代码）
+  // name 必须和 Cloudflare 后台里的 Worker 名称一致
+  "name": "personal-blog",
+  "compatibility_date": "2026-12-20",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

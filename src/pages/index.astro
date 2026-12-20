@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import PostCard from '../components/PostCard.astro';
+import { getPosts, groupBy } from '../lib';
+
+const posts = await getPosts();
+const featured = posts.find((p) => p.data.featured) ?? posts[0];
+const essays = posts.filter((p) => p !== featured && p.data.kind === 'essay').slice(0, 6);
+const notes = posts.filter((p) => p !== featured && p.data.kind === 'note').slice(0, 6);
+const categories = [...groupBy(posts, (p) => p.data.category)].sort((a, b) => b[1].length - a[1].length);
+---
+<Base>
+  <Hero count={posts.length} />
+
+  <div class="wrap">
+    {featured && (
+      <section class="featured rise" style="animation-delay:.3s">
+        <PostCard post={featured} variant="feature" />
+      </section>
+    )}
+
+    <div class="split">
+      <section>
+        <div class="section-title"><h2>近期文章</h2><a href="/posts/">全部 →</a></div>
+        <div class="grid">
+          {essays.map((p) => <PostCard post={p} />)}
+          {essays.length === 0 && <p class="meta">还没有文章，写下第一篇吧。</p>}
+        </div>
+      </section>
+
+      <aside>
+        <div class="section-title"><h2>知识库</h2><a href="/kb/">展开 →</a></div>
+        <ul class="kb">
+          {categories.map(([name, items]) => (
+            <li>
+              <a href={`/kb/#${encodeURIComponent(name)}`}>
+                <span>{name}</span><span class="count">{items.length}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <div class="section-title small"><h2>最新笔记</h2></div>
+        <div>
+          {notes.map((p) => <PostCard post={p} variant="row" />)}
+        </div>
+      </aside>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .featured { margin-top: -3.5rem; position: relative; z-index: 2; }
+  .split { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 3.5rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.25rem; }
+  .kb { list-style: none; padding: 0; margin: 0; }
+  .kb a { display: flex; justify-content: space-between; padding: 0.7rem 0.2rem; border-bottom: 1px solid var(--line); font-family: var(--serif); transition: padding 0.2s ease, color 0.2s ease; }
+  .kb a:hover { color: var(--accent); padding-left: 0.6rem; }
+  .count { font-family: var(--sans); color: var(--muted); font-size: 0.85rem; }
+  .small { margin-top: 3rem; }
+  .small h2 { font-size: 1.25rem; }
+  @media (max-width: 960px) { .split { grid-template-columns: 1fr; gap: 0; } }
+</style>

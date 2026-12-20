@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPosts } from '../../lib';
+
+const posts = await getPosts();
+const counts = new Map<string, number>();
+posts.forEach((p) => p.data.tags.forEach((t) => counts.set(t, (counts.get(t) ?? 0) + 1)));
+const tags = [...counts].sort((a, b) => b[1] - a[1]);
+const max = Math.max(1, ...counts.values());
+---
+<Base title="标签" description="所有标签。">
+  <div class="wrap-text page">
+    <p class="eyebrow">Tags</p>
+    <h1>标签</h1>
+    <div class="cloud">
+      {tags.map(([t, n]) => (
+        <a href={`/tags/${encodeURIComponent(t)}/`} style={`font-size:${0.95 + (n / max) * 0.9}rem`}>
+          {t}<sup>{n}</sup>
+        </a>
+      ))}
+    </div>
+  </div>
+</Base>
+
+<style>
+  .page { padding-top: 4rem; }
+  h1 { font-size: 2.6rem; margin: 0.2rem 0 2rem; }
+  .cloud { display: flex; flex-wrap: wrap; gap: 0.8rem 1.6rem; align-items: baseline; font-family: var(--serif); }
+  .cloud a:hover { color: var(--accent); }
+  sup { color: var(--muted); font-family: var(--sans); font-size: 0.65rem; margin-left: 0.15em; }
+</style>

@@ -1,0 +1,28 @@
+---
+import { SITE } from '../consts';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="wrap inner">
+    <div>
+      <p class="name">{SITE.title}</p>
+      <p class="tagline">{SITE.description}</p>
+    </div>
+    <nav class="links" aria-label="页脚">
+      <a href="/rss.xml">RSS</a>
+      <a href="/sitemap-index.xml">站点地图</a>
+      <a href="/about/">关于</a>
+    </nav>
+  </div>
+  <p class="wrap copy">© {year} {SITE.author} · jituo.cc</p>
+</footer>
+
+<style>
+  .site-footer { margin-top: 6rem; border-top: 1px solid var(--line); padding: 3rem 0 2rem; color: var(--muted); font-size: 0.9rem; }
+  .inner { display: flex; justify-content: space-between; gap: 2rem; flex-wrap: wrap; }
+  .name { font-family: var(--serif); color: var(--ink); font-size: 1.1rem; letter-spacing: 0.18em; margin: 0 0 0.3rem; }
+  .tagline { margin: 0; }
+  .links { display: flex; gap: 1.5rem; align-items: center; }
+  .links a:hover { color: var(--accent); }
+  .copy { margin-top: 2rem; font-size: 0.8rem; }
+</style>

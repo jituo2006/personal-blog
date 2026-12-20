@@ -1,0 +1,108 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Comments from '../../components/Comments.astro';
+import { getPosts, formatDate, readingMinutes } from '../../lib';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
+  }));
+}
+
+const { post, newer, older } = Astro.props;
+const { Content, headings } = await render(post);
+const { title, description, pubDate, updatedDate, category, tags, kind } = post.data;
+const toc = headings.filter((h) => h.depth <= 3);
+---
+<Base title={title} description={description} ogType="article">
+  <article class="post" data-pagefind-body>
+    <header class="head wrap-text">
+      <p class="eyebrow"><a href={`/kb/#${encodeURIComponent(category)}`}>{kind === 'note' ? '笔记' : '文章'} · {category}</a></p>
+      <h1>{title}</h1>
+      <p class="lede">{description}</p>
+      <p class="meta">
+        <span><time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time></span>
+        {updatedDate && <span>更新于 {formatDate(updatedDate)}</span>}
+        <span>约 {readingMinutes(post.body)} 分钟</span>
+      </p>
+    </header>
+
+    <div class="layout wrap">
+      {toc.length > 1 && (
+        <aside class="toc" aria-label="目录" data-pagefind-ignore>
+          <p class="toc-title">目录</p>
+          <ol>
+            {toc.map((h) => (
+              <li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>
+            ))}
+          </ol>
+        </aside>
+      )}
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+
+    <footer class="wrap-text foot" data-pagefind-ignore>
+      {tags.length > 0 && (
+        <div class="tags">
+          {tags.map((t) => <a class="tag" href={`/tags/${encodeURIComponent(t)}/`}>#{t}</a>)}
+        </div>
+      )}
+      <nav class="pager" aria-label="上下篇">
+        {older ? <a href={`/posts/${older.id}/`}><span class="meta">← 上一篇</span><span>{older.data.title}</span></a> : <span />}
+        {newer ? <a class="next" href={`/posts/${newer.id}/`}><span class="meta">下一篇 →</span><span>{newer.data.title}</span></a> : <span />}
+      </nav>
+      <Comments />
+    </footer>
+  </article>
+</Base>
+
+<script>
+  // 目录高亮当前小节
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
+  if (links.length) {
+    const map = new Map(links.map((a) => [decodeURIComponent(a.hash.slice(1)), a]));
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            links.forEach((l) => l.classList.remove('on'));
+            map.get(e.target.id)?.classList.add('on');
+          }
+        }
+      },
+      { rootMargin: '-80px 0px -70% 0px' },
+    );
+    document.querySelectorAll('.prose h2[id], .prose h3[id]').forEach((h) => io.observe(h));
+  }
+</script>
+
+<style>
+  .head { padding: clamp(3rem, 8vw, 5.5rem) 0 2.5rem; text-align: center; }
+  .head .eyebrow a:hover { text-decoration: underline; }
+  h1 { font-size: clamp(2rem, 5.5vw, 3.2rem); margin: 0.6rem 0 1rem; }
+  .lede { font-family: var(--serif); font-size: 1.15rem; color: var(--ink-2); margin: 0 auto 1.2rem; max-width: 36rem; }
+  .layout { display: grid; grid-template-columns: 1fr minmax(0, var(--w-text)) 1fr; gap: 2.5rem; }
+  .prose { grid-column: 2; min-width: 0; }
+  .toc { grid-column: 1; justify-self: end; position: sticky; top: 90px; align-self: start; width: 13rem; font-size: 0.85rem; max-height: calc(100vh - 120px); overflow: auto; }
+  .toc-title { font-weight: 600; letter-spacing: 0.15em; color: var(--muted); margin: 0 0 0.6rem; }
+  .toc ol { list-style: none; padding: 0; margin: 0; border-left: 1px solid var(--line); }
+  .toc li a { display: block; padding: 0.25rem 0 0.25rem 0.9rem; color: var(--muted); border-left: 2px solid transparent; margin-left: -1px; line-height: 1.5; transition: color 0.2s ease; }
+  .toc li.d3 a { padding-left: 1.8rem; }
+  .toc a:hover, .toc a.on { color: var(--accent); border-left-color: var(--accent); }
+  .foot { margin-top: 3rem; }
+  .tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2.5rem; }
+  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 1.5rem 0; }
+  .pager a { display: flex; flex-direction: column; font-family: var(--serif); }
+  .pager a:hover span:last-child { color: var(--accent); }
+  .pager .next { text-align: right; }
+  @media (max-width: 1100px) {
+    .layout { grid-template-columns: minmax(0, 1fr); max-width: var(--w-text); }
+    .prose { grid-column: 1; }
+    .toc { display: none; }
+  }
+</style>

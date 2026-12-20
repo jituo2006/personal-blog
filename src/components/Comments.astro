@@ -1,0 +1,25 @@
+---
+import { COMMENTS } from '../consts';
+const { walineServerURL } = COMMENTS;
+---
+<section class="comments" aria-label="评论">
+  <h2>评论</h2>
+  {walineServerURL ? (
+    <>
+      <link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css" />
+      <div id="waline" data-server={walineServerURL}></div>
+      <script type="module" is:inline>
+        import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';
+        const el = document.getElementById('waline');
+        init({ el, serverURL: el.dataset.server, lang: 'zh-CN', dark: 'html[data-theme="dark"]' });
+      </script>
+    </>
+  ) : (
+    <p class="meta">评论区即将开放。</p>
+  )}
+</section>
+
+<style>
+  .comments { margin-top: 3rem; }
+  .comments h2 { font-size: 1.3rem; }
+</style>
