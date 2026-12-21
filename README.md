@@ -1,10 +1,10 @@
-# 九天之上 · jituo.cc
+# 九天 · jituo.cc
 
 个人博客，基于 [Astro](https://astro.build)，部署在 Cloudflare。
 
 ## 本地运行
 
-需要 Node.js 22.23.4 或更新版本（推荐 24 LTS）。
+需要 Node.js 22.23.4 或更新版本。
 
 ```bash
 npm install      # 第一次运行前安装依赖
