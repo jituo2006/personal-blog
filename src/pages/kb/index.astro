@@ -7,21 +7,21 @@ const cats = [...groupBy(posts, (p) => p.data.category)].sort((a, b) => b[1].len
 ---
 <Base title="知识库" description="按主题整理的笔记与文章。">
   <div class="wrap kb">
-    <header class="intro">
+    <header class="page-head">
       <p class="eyebrow">Knowledge Base</p>
-      <h1>知识库</h1>
+      <h1 class="page-title">知识库</h1>
       <p class="meta">{cats.length} 个主题 · {posts.length} 篇</p>
     </header>
 
     <div class="layout">
-      <nav class="side" aria-label="主题">
+      <nav class="side surface" aria-label="主题">
         {cats.map(([name, items]) => (
           <a href={`#${encodeURIComponent(name)}`}>{name}<span>{items.length}</span></a>
         ))}
       </nav>
       <div class="shelves">
         {cats.map(([name, items]) => (
-          <section id={encodeURIComponent(name)} class="shelf">
+          <section id={encodeURIComponent(name)} class="shelf surface">
             <h2>{name}</h2>
             <ul>
               {items.map((p) => (
@@ -42,21 +42,28 @@ const cats = [...groupBy(posts, (p) => p.data.category)].sort((a, b) => b[1].len
 </Base>
 
 <style>
-  .intro { padding: 4rem 0 1rem; }
-  h1 { font-size: 2.6rem; margin: 0.2rem 0; }
-  .layout { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 3rem; margin-top: 2rem; }
-  .side { position: sticky; top: 90px; align-self: start; display: flex; flex-direction: column; border-left: 1px solid var(--line); }
-  .side a { display: flex; justify-content: space-between; padding: 0.4rem 0.9rem; color: var(--ink-2); font-size: 0.92rem; border-left: 2px solid transparent; margin-left: -1px; }
-  .side a:hover { color: var(--accent); border-left-color: var(--accent); }
-  .side span { color: var(--muted); font-size: 0.8rem; }
-  .shelves { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.25rem; align-content: start; }
-  .shelf { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.4rem 1.5rem; scroll-margin-top: 90px; }
-  .shelf h2 { margin: 0 0 0.8rem; font-size: 1.3rem; }
+  .layout { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: var(--space-l); }
+  .side { position: sticky; top: 90px; align-self: start; display: flex; flex-direction: column; gap: 0.15rem; padding: 0.5rem; }
+  .side a {
+    display: flex; justify-content: space-between; padding: 0.5rem 0.9rem; border-radius: 12px;
+    color: var(--ink-2); font-size: var(--fs-base);
+    transition: background-color 0.3s var(--ease-out), color 0.3s var(--ease-out), transform var(--spring-dur) var(--spring);
+  }
+  .side a:hover { color: var(--accent); background: var(--accent-soft); transform: translateX(3px); }
+  .side span { color: var(--muted); font-size: var(--fs-sm); }
+  .shelves { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--space-m); align-content: start; }
+  .shelf { padding: var(--space-m); scroll-margin-top: 90px; transition: box-shadow 0.5s var(--ease-out); }
+  .shelf:hover { box-shadow: var(--shadow-2); }
+  .shelf h2 { margin: 0 0 0.6rem; font-size: var(--fs-xl); }
   .shelf ul { list-style: none; padding: 0; margin: 0; }
-  .shelf a { display: grid; grid-template-columns: auto 1fr auto; gap: 0.7rem; align-items: baseline; padding: 0.45rem 0; border-top: 1px dashed var(--line); font-size: 0.95rem; }
-  .shelf li:first-child a { border-top: 0; }
+  .shelf a {
+    display: grid; grid-template-columns: auto 1fr auto; gap: 0.75rem; align-items: baseline;
+    padding: 0.55rem 0.75rem; margin: 0 -0.75rem; border-radius: 12px;
+    transition: background-color 0.3s var(--ease-out);
+  }
+  .shelf a:hover { background: var(--accent-soft); }
   .shelf a:hover .t { color: var(--accent); }
-  .kind { font-size: 0.7rem; color: var(--accent); border: 1px solid var(--accent-soft); border-radius: 4px; padding: 0 0.35em; }
-  .d { color: var(--muted); font-size: 0.78rem; }
+  .kind { font-size: var(--fs-sm); color: var(--accent); }
+  .d { color: var(--muted); font-size: var(--fs-sm); }
   @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } .side { display: none; } .shelves { grid-template-columns: 1fr; } }
 </style>

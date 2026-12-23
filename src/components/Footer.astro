@@ -18,11 +18,12 @@ const year = new Date().getFullYear();
 </footer>
 
 <style>
-  .site-footer { margin-top: 6rem; border-top: 1px solid var(--line); padding: 3rem 0 2rem; color: var(--muted); font-size: 0.9rem; }
+  .site-footer { margin-top: var(--space-l); padding: var(--space-l) 0 2rem; color: var(--muted); font-size: var(--fs-sm); box-shadow: 0 -1px 0 var(--line); }
   .inner { display: flex; justify-content: space-between; gap: 2rem; flex-wrap: wrap; }
-  .name { font-family: var(--serif); color: var(--ink); font-size: 1.1rem; letter-spacing: 0.18em; margin: 0 0 0.3rem; }
+  .name { color: var(--ink); font-size: var(--fs-lg); font-weight: 600; letter-spacing: 0.16em; margin: 0 0 0.3rem; }
   .tagline { margin: 0; }
   .links { display: flex; gap: 1.5rem; align-items: center; }
+  .links a { transition: color 0.3s var(--ease-out); }
   .links a:hover { color: var(--accent); }
-  .copy { margin-top: 2rem; font-size: 0.8rem; }
+  .copy { margin-top: 2rem; }
 </style>

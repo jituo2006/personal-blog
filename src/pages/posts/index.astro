@@ -7,10 +7,12 @@ const posts = await getPosts();
 const byYear = [...groupBy(posts, (p) => String(p.data.pubDate.getFullYear()))];
 ---
 <Base title="文章" description="全部文章与笔记，按年份归档。">
-  <div class="wrap-text page">
+  <div class="wrap-text">
+    <header class="page-head">
     <p class="eyebrow">Archive</p>
-    <h1>文章归档</h1>
+    <h1 class="page-title">文章归档</h1>
     <p class="meta">共 {posts.length} 篇</p>
+    </header>
     {byYear.map(([year, items]) => (
       <section>
         <h2 class="year">{year}</h2>
@@ -21,7 +23,5 @@ const byYear = [...groupBy(posts, (p) => String(p.data.pubDate.getFullYear()))];
 </Base>
 
 <style>
-  .page { padding-top: 4rem; }
-  h1 { font-size: 2.6rem; margin: 0.2rem 0; }
-  .year { font-size: 2rem; color: var(--accent); margin: 3rem 0 0.5rem; font-weight: 400; letter-spacing: 0.1em; }
+  .year { font-size: var(--fs-xl); color: var(--accent); margin: var(--space-l) 0 0.5rem; letter-spacing: 0.06em; }
 </style>

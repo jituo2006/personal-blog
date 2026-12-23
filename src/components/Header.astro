@@ -53,43 +53,60 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     position: sticky;
     top: 0;
     z-index: 50;
-    backdrop-filter: saturate(160%) blur(14px);
-    -webkit-backdrop-filter: saturate(160%) blur(14px);
-    background: color-mix(in srgb, var(--paper) 78%, transparent);
-    border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+    backdrop-filter: saturate(160%) blur(18px);
+    -webkit-backdrop-filter: saturate(160%) blur(18px);
+    background: color-mix(in srgb, var(--paper) 62%, transparent);
+    box-shadow: 0 1px 0 var(--line);
   }
-  .bar { display: flex; align-items: center; gap: 1.5rem; height: 64px; }
+  .bar { display: flex; align-items: center; gap: 1.5rem; height: 68px; }
   .brand { display: flex; align-items: center; gap: 0.6rem; color: var(--ink); }
-  .mark { width: 30px; height: 30px; color: var(--sky-2); }
-  :global([data-theme='dark']) .mark { color: var(--ink); }
-  .name { font-family: var(--serif); font-size: 1.2rem; font-weight: 700; letter-spacing: 0.18em; }
-  .nav { display: flex; gap: 0.3rem; margin-left: auto; }
-  .nav a { padding: 0.35rem 0.8rem; border-radius: 999px; font-size: 0.92rem; color: var(--ink-2); transition: all 0.2s ease; }
-  .nav a:hover { color: var(--ink); background: var(--accent-soft); }
-  .nav a.active { color: var(--accent); }
+  .mark { width: 30px; height: 30px; color: var(--accent); transition: transform var(--spring-dur) var(--spring); }
+  .brand:hover .mark { transform: rotate(-12deg) scale(1.08); }
+  .name { font-size: var(--fs-lg); font-weight: 600; letter-spacing: 0.16em; }
+  .nav { display: flex; gap: 0.25rem; margin-left: auto; }
+  .nav a {
+    position: relative;
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    font-size: var(--fs-base);
+    color: var(--ink-2);
+    transition: color 0.3s var(--ease-out), background-color 0.3s var(--ease-out), transform var(--spring-dur) var(--spring);
+  }
+  .nav a:hover { color: var(--ink); background: var(--accent-soft); transform: translateY(-1px); }
+  .nav a.active { color: var(--accent); background: var(--accent-soft); }
   .tools { display: flex; gap: 0.3rem; }
   .icon-btn {
-    width: 38px; height: 38px; display: grid; place-items: center;
-    border: 1px solid transparent; border-radius: 50%; background: none; color: var(--ink-2); cursor: pointer;
-    transition: all 0.2s ease;
+    width: 40px; height: 40px; display: grid; place-items: center;
+    border: 0; border-radius: 50%; background: none; color: var(--ink-2); cursor: pointer;
+    transition: background-color 0.3s var(--ease-out), color 0.3s var(--ease-out), transform var(--spring-dur) var(--spring);
   }
-  .icon-btn:hover { border-color: var(--line); color: var(--accent); }
-  .icon-btn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+  .icon-btn:hover { background: var(--accent-soft); color: var(--accent); }
+  .icon-btn:active { transform: scale(0.88); }
+  .icon-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+  .sun, .moon { transition: transform var(--spring-dur) var(--spring); }
   .moon { display: none; }
   :global([data-theme='dark']) .sun { display: none; }
   :global([data-theme='dark']) .moon { display: block; }
+  .icon-btn:hover .sun { transform: rotate(45deg); }
+  .icon-btn:hover .moon { transform: rotate(-20deg); }
   .menu-btn { display: none; }
 
   @media (max-width: 760px) {
     .menu-btn { display: grid; }
     .tools { margin-left: auto; }
     .nav {
-      position: absolute; top: 64px; left: 0; right: 0;
-      flex-direction: column; gap: 0; padding: 0.5rem 1.25rem 1rem;
-      background: var(--paper); border-bottom: 1px solid var(--line);
-      display: none;
+      position: absolute; top: 76px; left: 1rem; right: 1rem;
+      flex-direction: column; gap: 0.15rem; padding: 0.6rem;
+      background: var(--card);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-3);
+      opacity: 0; transform: translateY(-10px) scale(0.96); transform-origin: top right;
+      pointer-events: none; visibility: hidden;
+      transition: opacity 0.25s var(--ease-out), transform var(--spring-dur) var(--spring), visibility 0s linear 0.3s;
     }
-    .nav.open { display: flex; }
-    .nav a { padding: 0.7rem 0.4rem; border-radius: 0; border-bottom: 1px solid var(--line); }
+    .nav.open { opacity: 1; transform: none; pointer-events: auto; visibility: visible; transition-delay: 0s; }
+    .nav a { padding: 0.75rem 1rem; border-radius: 14px; }
   }
 </style>

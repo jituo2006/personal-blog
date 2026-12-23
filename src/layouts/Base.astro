@@ -30,7 +30,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content={SITE.title} />
-    <meta name="theme-color" content="#24305e" />
+    <meta name="theme-color" content="#f7f5f1" />
     <script is:inline>
       (() => {
         const saved = localStorage.getItem('theme');
@@ -41,6 +41,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <slot name="head" />
   </head>
   <body>
+    <div class="ambient" aria-hidden="true"><span></span><span></span><span></span></div>
     <Header />
     <main>
       <slot />

@@ -3,9 +3,9 @@ import Base from '../layouts/Base.astro';
 ---
 <Base title="搜索" description="站内全文搜索。">
   <link slot="head" rel="stylesheet" href="/pagefind/pagefind-ui.css" />
-  <div class="wrap-text page">
-    <p class="eyebrow">Search</p>
-    <h1>搜索</h1>
+  <div class="wrap-text">
+    <header class="page-head"><p class="eyebrow">Search</p>
+    <h1 class="page-title">搜索</h1></header>
     <div id="search"></div>
     <noscript><p class="meta">搜索需要启用 JavaScript。</p></noscript>
   </div>
@@ -27,15 +27,18 @@ import Base from '../layouts/Base.astro';
 </Base>
 
 <style is:global>
-  .page { padding-top: 4rem; }
-  .page h1 { font-size: 2.6rem; margin: 0.2rem 0 2rem; }
   .pagefind-ui {
+    --pagefind-ui-scale: 1;
     --pagefind-ui-primary: var(--accent);
     --pagefind-ui-text: var(--ink);
     --pagefind-ui-background: var(--card);
     --pagefind-ui-border: var(--line);
-    --pagefind-ui-tag: var(--paper-2);
+    --pagefind-ui-tag: var(--accent-soft);
     --pagefind-ui-font: var(--sans);
-    --pagefind-ui-border-radius: 12px;
+    --pagefind-ui-border-width: 1px;
+    --pagefind-ui-border-radius: 16px;
   }
+  .pagefind-ui__search-input { box-shadow: var(--shadow-1); }
+  .pagefind-ui__result-title { font-size: var(--fs-lg) !important; }
+  .pagefind-ui__result-excerpt, .pagefind-ui__message { font-size: var(--fs-base) !important; }
 </style>

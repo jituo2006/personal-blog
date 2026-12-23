@@ -11,15 +11,14 @@ export async function getStaticPaths() {
 const { tag, posts } = Astro.props as { tag: string; posts: Post[] };
 ---
 <Base title={`#${tag}`} description={`标签「${tag}」下的文章。`}>
-  <div class="wrap-text page">
-    <p class="eyebrow"><a href="/tags/">Tags</a></p>
-    <h1>#{tag}</h1>
-    <p class="meta">{posts.length} 篇</p>
+  <div class="wrap-text">
+    <header class="page-head"><p class="eyebrow"><a href="/tags/">Tags</a></p>
+    <h1 class="page-title">#{tag}</h1>
+    <p class="meta">{posts.length} 篇</p></header>
     {posts.map((p) => <PostCard post={p} variant="row" />)}
   </div>
 </Base>
 
 <style>
-  .page { padding-top: 4rem; }
-  h1 { font-size: 2.4rem; margin: 0.2rem 0; }
+
 </style>
