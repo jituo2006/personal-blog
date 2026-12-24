@@ -1,0 +1,76 @@
+---
+// 首页开屏动画：每次访问（同一标签页会话）只播一遍，可点击、按键或点「跳过」结束。
+// 默认隐藏，由脚本决定是否播放：没有 JS、减弱动态效果、省流量模式、带锚点进入时都直接显示首页。
+---
+<div id="intro" class="intro" role="dialog" aria-label="开屏动画">
+  <video id="intro-video" muted playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+  <button id="intro-skip" class="skip" type="button">跳过</button>
+</div>
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+    const intro = document.getElementById('intro');
+    const video = document.getElementById('intro-video');
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem('intro-seen') === '1';
+      sessionStorage.setItem('intro-seen', '1');
+    } catch { seen = true; }
+    const conn = navigator.connection;
+    const slow = conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''));
+    if (seen || slow || location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      intro.remove();
+      return;
+    }
+
+    let done = false;
+    let timer;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      removeEventListener('keydown', onKey);
+      root.classList.remove('intro-on');
+      intro.classList.add('out');
+      setTimeout(() => { video.pause(); intro.remove(); }, 700);
+    };
+    const onKey = (e) => { if (['Escape', 'Enter', ' '].includes(e.key)) { e.preventDefault(); finish(); } };
+    // 加载慢或中途卡住时不让读者干等
+    const wait = (ms) => { clearTimeout(timer); timer = setTimeout(finish, ms); };
+
+    root.classList.add('intro-on');
+    intro.classList.add('on');
+    wait(3500);
+    addEventListener('keydown', onKey);
+    intro.addEventListener('click', finish);
+    video.addEventListener('playing', () => { intro.classList.add('playing'); wait(6500); });
+    video.addEventListener('waiting', () => wait(2000));
+    video.addEventListener('ended', () => setTimeout(finish, 250));
+    video.addEventListener('error', finish);
+    video.muted = true;
+    video.src = innerWidth * Math.min(devicePixelRatio || 1, 2) > 1400 && innerWidth > 760 ? '/media/opening-1080.mp4' : '/media/opening-720.mp4';
+    const p = video.play();
+    if (p) p.catch(finish);
+  })();
+</script>
+
+<style>
+  .intro { display: none; position: fixed; inset: 0; z-index: 100; background: #0c0c12; cursor: pointer; transition: opacity 0.65s ease; }
+  .intro.on { display: block; }
+  .intro.out { opacity: 0; pointer-events: none; }
+  video { width: 100%; height: 100%; display: block; object-fit: cover; object-position: 50% 50%; opacity: 0; transition: opacity 0.25s ease; }
+  .playing video { opacity: 1; }
+  .skip {
+    position: absolute; right: max(1.25rem, env(safe-area-inset-right)); bottom: max(1.5rem, env(safe-area-inset-bottom));
+    min-width: 72px; min-height: 44px; padding: 0 1.1rem; border-radius: 999px; cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(12, 12, 18, 0.45); color: #fff; font: inherit; font-size: 0.9rem; letter-spacing: 0.1em;
+  }
+  .skip:hover { background: rgba(12, 12, 18, 0.75); }
+  .skip:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  /* 竖屏：开头对准画面中心的瞳孔，后退时平移到少女的脸 */
+  @media (max-aspect-ratio: 1/1) {
+    .playing video { animation: pan 1.3s cubic-bezier(0.45, 0, 0.3, 1) 1.6s both; }
+  }
+  @keyframes pan { from { object-position: 50% 50%; } to { object-position: 66% 50%; } }
+  :global(html.intro-on) { overflow: hidden; }
+</style>

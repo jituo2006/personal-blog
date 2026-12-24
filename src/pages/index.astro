@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Intro from '../components/Intro.astro';
 import Hero from '../components/Hero.astro';
 import PostCard from '../components/PostCard.astro';
 import { getPosts, groupBy } from '../lib';
@@ -11,6 +12,7 @@ const notes = posts.filter((p) => p !== featured && p.data.kind === 'note').slic
 const categories = [...groupBy(posts, (p) => p.data.category)].sort((a, b) => b[1].length - a[1].length);
 ---
 <Base>
+  <Intro />
   <Hero count={posts.length} />
 
   <div class="wrap">
