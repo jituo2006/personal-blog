@@ -10,8 +10,11 @@
     "not_found_handling": "404-page",
     "run_worker_first": ["/api/*"]
   },
-  // 访客统计数据库。不用手动创建：部署时如果没有这个名字的数据库，会自动建一个
-  "d1_databases": [
-    { "binding": "DB", "database_name": "personal-blog-stats" }
-  ]
+  // 访客统计数据库（worker/index.ts 里的 VisitorStats），部署时自动创建
+  "durable_objects": {
+    "bindings": [{ "name": "STATS_DB", "class_name": "VisitorStats" }]
+  },
+  "exports": {
+    "VisitorStats": { "type": "durable-object", "storage": "sqlite" }
+  }
 }

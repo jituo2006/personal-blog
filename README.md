@@ -34,14 +34,14 @@ draft: false          # true 时只在本地可见
 
 ## 访客统计
 
-页面打开时会请求 `/api/visit`（代码在 `worker/index.ts`），数字存在 Cloudflare D1 数据库 `personal-blog-stats` 里，首次部署时自动创建。
+页面打开时会请求 `/api/visit`（代码在 `worker/index.ts`），数字存在 Cloudflare Durable Object（`VisitorStats`）自带的 SQLite 里，首次部署时自动创建。
 
 - **浏览量**：同一位访客同一天多次打开同一页，只算一次。
 - **累计访客**：每天的访客数相加，同一个人隔天再来会再算一次。
 - 只统计 jituo.cc 上的访问，本地开发、预览地址和常见爬虫不计入。
 - 不想公开数字：把 `src/consts.ts` 里的 `STATS.public` 改成 `false`，后台照常统计。
 
-在 Cloudflare 后台打开 Storage & Databases → D1 → `personal-blog-stats` → Console，可以查询明细：
+在 Cloudflare 后台打开 Storage & Databases → Durable Objects → `VisitorStats` → Data Studio，实例名填 `site`，可以查询明细：
 
 ```sql
 SELECT * FROM daily ORDER BY day DESC LIMIT 30;    -- 每天的访客和浏览量
