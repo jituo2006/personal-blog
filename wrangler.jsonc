@@ -1,10 +1,26 @@
 {
-  // Cloudflare Workers 部署配置（纯静态站点，无需 Worker 代码）
+  // Cloudflare Workers 部署配置：静态站点 + 一个访客统计接口（worker/index.ts）
   // name 必须和 Cloudflare 后台里的 Worker 名称一致
   "name": "personal-blog",
+  "main": "./worker/index.ts",
   "compatibility_date": "2026-12-20",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "404-page"
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  // 访客统计数据库（worker/index.ts 里的 VisitorStats），部署时自动创建
+  "durable_objects": {
+    "bindings": [{ "name": "STATS_DB", "class_name": "VisitorStats" }]
+  },
+  "exports": {
+    "VisitorStats": { "type": "durable-object", "storage": "sqlite" }
+  },
+  // 分支预览（wrangler preview）必须有这一段；预览用独立的数据库，不影响正式数据
+  "previews": {
+    "durable_objects": {
+      "bindings": [{ "name": "STATS_DB", "class_name": "VisitorStats" }]
+    }
   }
 }

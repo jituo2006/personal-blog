@@ -19,3 +19,9 @@ export const NAV = [
 export const COMMENTS = {
   walineServerURL: '',
 };
+
+// 访客统计（worker/index.ts）。public 为 true 时在文章页和页脚显示数字；
+// 改成 false 后照常统计，但网站上不显示，只能在 Cloudflare 后台查看。
+export const STATS = {
+  public: true,
+};
