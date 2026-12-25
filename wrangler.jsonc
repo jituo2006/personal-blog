@@ -16,5 +16,11 @@
   },
   "exports": {
     "VisitorStats": { "type": "durable-object", "storage": "sqlite" }
+  },
+  // 分支预览（wrangler preview）必须有这一段；预览用独立的数据库，不影响正式数据
+  "previews": {
+    "durable_objects": {
+      "bindings": [{ "name": "STATS_DB", "class_name": "VisitorStats" }]
+    }
   }
 }
