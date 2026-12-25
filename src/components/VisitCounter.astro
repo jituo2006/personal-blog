@@ -1,0 +1,20 @@
+---
+// 上报一次浏览，并把返回的数字填进页面里带 data-stat 的位置。
+// 接口不可用时（本地开发、预览地址、网络出错）那些位置保持隐藏。
+---
+<script>
+  fetch('/api/visit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ path: location.pathname }),
+  })
+    .then((res) => (res.status === 200 ? res.json() : null))
+    .then((stats: Record<string, number> | null) => {
+      if (!stats) return;
+      for (const el of document.querySelectorAll<HTMLElement>('[data-stat]')) {
+        el.textContent = stats[el.dataset.stat!].toLocaleString('zh-CN');
+        el.closest<HTMLElement>('[data-stat-wrap]')!.hidden = false;
+      }
+    })
+    .catch(() => {});
+</script>

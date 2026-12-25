@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import VisitCounter from '../components/VisitCounter.astro';
 import { SITE } from '../consts';
 
 interface Props {
@@ -46,5 +47,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       <slot />
     </main>
     <Footer />
+    <VisitCounter />
   </body>
 </html>

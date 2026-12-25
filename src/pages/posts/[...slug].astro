@@ -2,6 +2,7 @@
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Comments from '../../components/Comments.astro';
+import { STATS } from '../../consts';
 import { getPosts, formatDate, readingMinutes } from '../../lib';
 
 export async function getStaticPaths() {
@@ -27,6 +28,7 @@ const toc = headings.filter((h) => h.depth <= 3);
         <span><time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time></span>
         {updatedDate && <span>更新于 {formatDate(updatedDate)}</span>}
         <span>约 {readingMinutes(post.body)} 分钟</span>
+        {STATS.public && <span data-stat-wrap data-pagefind-ignore hidden><b data-stat="page"></b> 次阅读</span>}
       </p>
     </header>
 
@@ -85,6 +87,7 @@ const toc = headings.filter((h) => h.depth <= 3);
   .head { padding: clamp(3rem, 8vw, 5.5rem) 0 2.5rem; text-align: center; }
   .head .eyebrow a:hover { text-decoration: underline; }
   h1 { font-size: clamp(2rem, 5.5vw, 3.2rem); margin: 0.6rem 0 1rem; }
+  .meta b { font-weight: inherit; }
   .lede { font-family: var(--serif); font-size: 1.15rem; color: var(--ink-2); margin: 0 auto 1.2rem; max-width: 36rem; }
   .layout { display: grid; grid-template-columns: 1fr minmax(0, var(--w-text)) 1fr; gap: 2.5rem; }
   .prose { grid-column: 2; min-width: 0; }
