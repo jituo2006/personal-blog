@@ -1,0 +1,99 @@
+---
+// 写作台：在浏览器里写文章、传图片，通过 /api/posts 直接发布
+import Base from '../layouts/Base.astro';
+import { getPosts } from '../lib';
+
+const posts = await getPosts();
+const titles = Object.fromEntries(posts.map((p) => [p.id, p.data.title]));
+const categories = [...new Set(posts.map((p) => p.data.category))];
+const tags = [...new Set(posts.flatMap((p) => p.data.tags))];
+---
+<Base title="写作台">
+  <meta slot="head" name="robots" content="noindex" />
+  <div class="wrap-text page" id="desk" data-titles={JSON.stringify(titles)}>
+    <form id="login" class="login" hidden>
+      <h1>写作台</h1>
+      <p class="meta">输入发布口令，只需在这台设备上输入一次。</p>
+      <input type="text" name="username" value="jituo.cc" autocomplete="username" hidden />
+      <input name="token" type="password" required autocomplete="current-password" aria-label="发布口令" placeholder="发布口令" />
+      <button class="btn primary">进入</button>
+      <p class="message" role="alert"></p>
+    </form>
+
+    <form id="editor" hidden>
+      <div class="bar">
+        <select id="open" aria-label="打开已有文章"></select>
+        <button class="btn" type="button" id="attach">图片 / 导入 .md</button>
+        <input id="files" type="file" multiple accept="image/*,.md,.markdown" hidden />
+        <button class="btn" type="button" id="toggle" aria-pressed="false">预览</button>
+        <button class="btn primary" id="publish">发布</button>
+      </div>
+      <p class="message" id="status" role="status"></p>
+
+      <input class="title" name="title" required placeholder="标题" aria-label="标题" autocomplete="off" />
+      <textarea name="body" required placeholder="用 Markdown 写正文。图片可以直接粘贴或拖进来。" aria-label="正文"></textarea>
+      <iframe id="preview" title="预览" sandbox="allow-same-origin" hidden></iframe>
+      <ul class="images" id="images" aria-label="待上传的图片"></ul>
+
+      <details open>
+        <summary>文章信息</summary>
+        <div class="fields">
+          <label>网址名<input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="80" title="小写字母、数字和连字符" autocapitalize="off" autocomplete="off" spellcheck="false" /></label>
+          <label>日期<input name="pubDate" type="date" required /></label>
+          <label class="wide">摘要<input name="description" placeholder="留空则取正文开头" autocomplete="off" /></label>
+          <label>分类<input name="category" list="categories" placeholder="随笔" autocomplete="off" /></label>
+          <label>类型<select name="kind"><option value="note">笔记</option><option value="essay">文章</option></select></label>
+          <label class="wide">标签<input name="tags" placeholder={`用逗号分隔，例如 ${tags.slice(0, 2).join('，')}`} autocomplete="off" /></label>
+          <label class="check"><input name="featured" type="checkbox" />放到首页大图</label>
+          <label class="check"><input name="draft" type="checkbox" />存为草稿，不在网站显示</label>
+        </div>
+        <p class="meta">仓库是公开的，草稿虽然不在网站上显示，在 GitHub 上仍能看到。没点发布的内容只存在这台设备上。</p>
+      </details>
+      <datalist id="categories">{categories.map((c) => <option value={c} />)}</datalist>
+    </form>
+  </div>
+</Base>
+
+<script>
+  import '../scripts/write';
+</script>
+
+<style>
+  .page { padding: 2rem 0 4rem; }
+  [hidden] { display: none !important; }
+  .login { max-width: 22rem; margin: 4rem auto; display: grid; gap: 0.9rem; }
+  .login h1, .login p { margin: 0; }
+  input:not([type='checkbox']), select, textarea {
+    width: 100%; min-width: 0; font: inherit; font-size: 1rem; color: var(--ink);
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 0.5rem 0.8rem;
+  }
+  :is(input, select, textarea, button, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .btn {
+    font: inherit; font-size: 0.92rem; white-space: nowrap; cursor: pointer; color: var(--ink-2);
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 0.45rem 1rem;
+  }
+  .btn:hover, .btn[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); }
+  .btn.primary { background: var(--sky-2); border-color: var(--sky-2); color: #fff; }
+  .btn:disabled { opacity: 0.5; cursor: default; }
+  .bar { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .bar select { flex: 1 1 10rem; }
+  .message { min-height: 1.8em; margin: 0.6rem 0; font-size: 0.92rem; color: var(--ink-2); overflow-wrap: anywhere; }
+  .message.error { color: #c0453a; }
+  .message :global(a) { color: var(--accent); text-decoration: underline; }
+  input.title { font-family: var(--serif); font-size: 1.6rem; font-weight: 700; }
+  textarea { display: block; margin-top: 0.8rem; min-height: 55vh; line-height: 1.8; resize: vertical; padding: 1rem; }
+  iframe { display: block; width: 100%; height: 65vh; margin-top: 0.8rem; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+  .images { display: flex; flex-wrap: wrap; gap: 0.6rem; list-style: none; margin: 0.8rem 0; padding: 0; }
+  .images :global(img) { display: block; height: 72px; border-radius: 8px; }
+  .images :global(button) { font: inherit; font-size: 0.8rem; color: var(--muted); background: none; border: 0; padding: 0.2rem 0; cursor: pointer; }
+  summary { cursor: pointer; margin: 1rem 0 0.8rem; font-weight: 600; }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem 1rem; }
+  .fields label { display: grid; gap: 0.2rem; min-width: 0; font-size: 0.88rem; color: var(--ink-2); }
+  .fields .wide { grid-column: 1 / -1; }
+  .fields .check { display: flex; align-items: center; gap: 0.5rem; }
+  @media (max-width: 640px) {
+    .bar select { flex-basis: 100%; }
+    .bar .primary { margin-left: auto; }
+    .fields .check { grid-column: 1 / -1; }
+  }
+</style>

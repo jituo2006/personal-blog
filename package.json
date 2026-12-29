@@ -12,10 +12,15 @@
     "@astrojs/mdx": "^8.2.0",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
-    "astro": "^7.5.2"
+    "astro": "^7.5.2",
+    "marked": "^18.4.5",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
-    "pagefind": "^1.6.0"
+    "@cloudflare/workers-types": "^5.20261225.1",
+    "@types/node": "^26.6.12",
+    "pagefind": "^1.6.0",
+    "wrangler": "^4.177.0"
   },
   "type": "module",
   "private": true,
