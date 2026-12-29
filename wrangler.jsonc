@@ -1,10 +1,16 @@
 {
-  // Cloudflare Workers 部署配置（纯静态站点，无需 Worker 代码）
+  // Cloudflare Workers 部署配置：静态站点 + 文章发布接口（worker/index.ts）
   // name 必须和 Cloudflare 后台里的 Worker 名称一致
   "name": "personal-blog",
+  "main": "./worker/index.ts",
   "compatibility_date": "2026-12-20",
+  "compatibility_flags": ["nodejs_compat"],
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "404-page"
-  }
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  // 分支预览（wrangler preview）必须有这一段
+  "previews": {}
 }
